@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KNote — 自我管理與生活規劃</title>
+    <title>KNote — 個人生活規劃與學習萬能工具箱</title>
 
     <!-- Google Fonts: Inter & Noto Sans TC -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS CDN -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -21,6 +21,68 @@
                         sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
                     }
                 }
+            }
+        }
+    </script>
+
+    <!-- 每日精選新聞初始化工具 -->
+    <script>
+        function getTodayISO() {
+            const d = new Date();
+            const offset = d.getTimezoneOffset() * 60000;
+            return new Date(d.getTime() - offset).toISOString().split('T')[0];
+        }
+
+        function getCuratedNews(dateStr = getTodayISO()) {
+            const pool = [
+                { id: 'curated_1', title: '韋伯太空望遠鏡發現迄今最清晰的系外行星大氣層光譜', category: '太空', source: 'NASA', url: 'https://science.nasa.gov/', summary: '觀測到水蒸氣與二氧化碳訊號，為尋找類地行星提供關鍵線索。' },
+                { id: 'curated_2', title: '科學家開發出可透過體溫充電的柔性智慧纖維', category: '科技新知', source: 'ScienceDaily', url: 'https://www.sciencedaily.com/', summary: '未來穿戴裝置有望直接利用人體散熱維持運作。' },
+                { id: 'curated_3', title: '為什麼貓咪總是喜歡鑽進小紙箱？動物行為學家給出新解釋', category: '趣味科學', source: 'National Geographic', url: 'https://www.nationalgeographic.com/', summary: '密閉空間能提供安全感並協助調節體溫，大幅降低壓力荷爾蒙。' },
+                { id: 'curated_4', title: '物理學家在室溫下成功觀測到新型態量子纏結訊號', category: '物理新發現', source: 'Physics World', url: 'https://physicsworld.com/', summary: '這項突破有望大幅降低未來量子電腦對極低溫冷卻設備的依賴。' },
+                { id: 'curated_5', title: '深海探測器在太平洋海底發現會「發光」的新種透明章魚', category: '自然與生態', source: 'NOAA Ocean', url: 'https://oceanexplorer.noaa.gov/', summary: '這種章魚能透過微弱生物螢光在全黑深海中溝通與誘捕獵物。' },
+                { id: 'curated_6', title: '研究顯示每天快走 15 分鐘就能顯著提升記憶力與專注度', category: '健康與生活', source: 'Harvard Health', url: 'https://www.health.harvard.edu/', summary: '適度有氧運動能促進腦部血液循環並刺激神經連結生成。' },
+                { id: 'curated_7', title: '國際太空站測試新一代「零重力植物栽培艙」，成功種出脆嫩萵苣', category: '太空', source: 'ESA', url: 'https://www.esa.int/', summary: '封閉式水耕系統可重複回收 95% 水分，為長期太空任務做準備。' },
+                { id: 'curated_8', title: '工程師利用再生海藻纖維研發出 30 天可完全分解的環保包裝', category: '科技新知', source: 'MIT News', url: 'https://news.mit.edu/', summary: '不僅防水耐壓，丟進土壤後還能成為植物的天然養分。' },
+                { id: 'curated_9', title: '音樂家與科學家合作：發現古典音樂特定頻率能幫助植物生長更快', category: '趣味科學', source: 'Nature', url: 'https://www.nature.com/', summary: '實驗組植物在低頻柔和聲波刺激下，葉片展開面積明顯較大。' },
+                { id: 'curated_10', title: '全球天文迷注意：年底雙子座流星雨觀測條件創下近年最佳', category: '太空', source: 'Space.com', url: 'https://www.space.com/', summary: '無月光干擾的夜空中，每小時有機會看到超過百顆明亮流星。' },
+                { id: 'curated_11', title: '日本研究團隊打造出可折疊成手機大小的超輕量太陽能露營燈', category: '科技新知', source: 'TechCrunch', url: 'https://techcrunch.com/', summary: '充電 3 小時即可連續照明 40 小時，適合登山與緊急備用。' },
+                { id: 'curated_12', title: '企鵝為什麼走路總是搖搖晃晃？生物力學家揭露省力秘密', category: '趣味與娛樂', source: 'BBC Science', url: 'https://www.bbc.com/science', summary: '左右擺動其實像鐘擺一樣能回收動能，幫牠們節省高達 80% 體力。' }
+            ];
+
+            // 依據當天日期做穩定偏移，確保「每日更新」排序不同且每次固定選出 10 則
+            const daySeed = Math.floor(new Date(dateStr + 'T00:00:00').getTime() / 86400000) || 0;
+            const rotated = [];
+            for (let i = 0; i < 10; i++) {
+                const idx = (Math.abs(daySeed) + i) % pool.length;
+                rotated.push({
+                    ...pool[idx],
+                    date: dateStr,
+                    bookmarked: false,
+                    read: false,
+                    isCurated: true
+                });
+            }
+            return rotated;
+        }
+
+        function ensureDailyCuratedNews() {
+            const today = getTodayISO();
+            if (!appData.newsLastUpdated) appData.newsLastUpdated = '';
+            const currentCuratedCount = (appData.news || []).filter(n => n.isCurated).length;
+
+            if (appData.newsLastUpdated !== today || currentCuratedCount < 10) {
+                const existingMap = new Map();
+                (appData.news || []).forEach(n => {
+                    if (n.isCurated) existingMap.set(n.id, n);
+                });
+                const customItems = (appData.news || []).filter(n => !n.isCurated);
+                const freshCurated = getCuratedNews(today).map(item => {
+                    const prev = existingMap.get(item.id);
+                    return prev ? { ...item, bookmarked: prev.bookmarked, read: prev.read } : item;
+                });
+                appData.news = [...customItems, ...freshCurated];
+                appData.newsLastUpdated = today;
+                saveData();
             }
         }
     </script>
@@ -583,14 +645,6 @@
             }
         };
 
-        function getCuratedNews() {
-            return [
-                { id: 'curated_1', title: '韋伯太空望遠鏡發現迄今最清晰的系外行星大氣層光譜', category: '太空', date: '2026-12-18', source: 'NASA', url: 'https://science.nasa.gov/', summary: '觀測到水蒸氣與二氧化碳訊號，為尋找類地行星提供關鍵線索。', bookmarked: false, read: false, isCurated: true },
-                { id: 'curated_2', title: '科學家開發出可透過體溫充電的柔性智慧纖維', category: '科技新知', date: '2026-12-17', source: 'ScienceDaily', url: 'https://www.sciencedaily.com/', summary: '未來穿戴裝置有望直接利用人體散熱維持運作。', bookmarked: false, read: false, isCurated: true },
-                { id: 'curated_3', title: '為什麼貓咪總是喜歡鑽進小紙箱？動物行為學家給出新解釋', category: '趣味科學', date: '2026-12-16', source: 'National Geographic', url: 'https://www.nationalgeographic.com/', summary: '密閉空間能提供安全感並協助調節體溫，大幅降低壓力荷爾蒙。', bookmarked: false, read: false, isCurated: true }
-            ];
-        }
-
         function getInitialSportsData() {
             return {
                 matches: [
@@ -679,7 +733,93 @@
                         { id: 'epl_1', rank: 1, name: '利物浦 (Liverpool)', record: '11勝 4平 1敗', points: '37 分' },
                         { id: 'epl_2', rank: 2, name: '兵工廠 (Arsenal)', record: '10勝 4平 2敗', points: '34 分' },
                         { id: 'epl_3', rank: 3, name: '切爾西 (Chelsea)', record: '10勝 3平 3敗', points: '33 分' },
-                        { id: 'epl_4', rank: 4, name: '曼城 (Man City)', record: '9勝 4平 3敗', points: '31 分' }
+                        { id: 'epl_4', rank: 4, name: '曼城 (Man City)', record: '9勝 4平 3敗', points: '31 分' },
+                        { id: 'epl_5', rank: 5, name: '諾丁漢森林 (Nottingham Forest)', record: '8勝 4平 4敗', points: '28 分' },
+                        { id: 'epl_6', rank: 6, name: '阿斯頓維拉 (Aston Villa)', record: '8勝 4平 4敗', points: '28 分' },
+                        { id: 'epl_7', rank: 7, name: '布萊頓 (Brighton)', record: '7勝 6平 3敗', points: '27 分' },
+                        { id: 'epl_8', rank: 8, name: '伯恩茅斯 (Bournemouth)', record: '7勝 4平 5敗', points: '25 分' },
+                        { id: 'epl_9', rank: 9, name: '富勒姆 (Fulham)', record: '6勝 6平 4敗', points: '24 分' },
+                        { id: 'epl_10', rank: 10, name: '熱刺 (Tottenham)', record: '7勝 2平 7敗', points: '23 分' },
+                        { id: 'epl_11', rank: 11, name: '布倫特福德 (Brentford)', record: '7勝 2平 7敗', points: '23 分' },
+                        { id: 'epl_12', rank: 12, name: '紐卡索聯 (Newcastle)', record: '6勝 5平 5敗', points: '23 分' },
+                        { id: 'epl_13', rank: 13, name: '曼聯 (Man United)', record: '6勝 4平 6敗', points: '22 分' },
+                        { id: 'epl_14', rank: 14, name: '西漢姆聯 (West Ham)', record: '5勝 4平 7敗', points: '19 分' },
+                        { id: 'epl_15', rank: 15, name: '艾佛頓 (Everton)', record: '3勝 6平 6敗', points: '15 分' },
+                        { id: 'epl_16', rank: 16, name: '水晶宮 (Crystal Palace)', record: '3勝 6平 7敗', points: '15 分' },
+                        { id: 'epl_17', rank: 17, name: '萊斯特城 (Leicester)', record: '3勝 5平 8敗', points: '14 分' },
+                        { id: 'epl_18', rank: 18, name: '伊普斯維奇 (Ipswich)', record: '2勝 6平 8敗', points: '12 分' },
+                        { id: 'epl_19', rank: 19, name: '狼隊 (Wolves)', record: '2勝 3平 11敗', points: '9 分' },
+                        { id: 'epl_20', rank: 20, name: '南安普敦 (Southampton)', record: '1勝 2平 13敗', points: '5 分' }
+                    ],
+                    '西甲': [
+                        { id: 'laliga_1', rank: 1, name: '巴塞隆納 (Barcelona)', record: '12勝 2平 4敗', points: '38 分' },
+                        { id: 'laliga_2', rank: 2, name: '馬德里競技 (Atlético Madrid)', record: '11勝 5平 1敗', points: '38 分' },
+                        { id: 'laliga_3', rank: 3, name: '皇家馬德里 (Real Madrid)', record: '11勝 4平 2敗', points: '37 分' },
+                        { id: 'laliga_4', rank: 4, name: '畢爾包競技 (Athletic Club)', record: '9勝 6平 3敗', points: '33 分' },
+                        { id: 'laliga_5', rank: 5, name: '比利亞雷亞爾 (Villarreal)', record: '7勝 5平 4敗', points: '26 分' },
+                        { id: 'laliga_6', rank: 6, name: '馬約卡 (Mallorca)', record: '8勝 3平 7敗', points: '27 分' },
+                        { id: 'laliga_7', rank: 7, name: '皇家社會 (Real Sociedad)', record: '7勝 4平 6敗', points: '25 分' },
+                        { id: 'laliga_8', rank: 8, name: '奧薩蘇納 (Osasuna)', record: '6勝 7平 4敗', points: '25 分' },
+                        { id: 'laliga_9', rank: 9, name: '皇家貝提斯 (Real Betis)', record: '6勝 6平 5敗', points: '24 分' },
+                        { id: 'laliga_10', rank: 10, name: '吉羅納 (Girona)', record: '6勝 4平 7敗', points: '22 分' },
+                        { id: 'laliga_11', rank: 11, name: '塞爾塔 (Celta Vigo)', record: '6勝 3平 8敗', points: '21 分' },
+                        { id: 'laliga_12', rank: 12, name: '塞維利亞 (Sevilla)', record: '6勝 4平 7敗', points: '22 分' },
+                        { id: 'laliga_13', rank: 13, name: '巴列卡諾 (Rayo Vallecano)', record: '5勝 6平 6敗', points: '21 分' },
+                        { id: 'laliga_14', rank: 14, name: '拉斯帕爾馬斯 (Las Palmas)', record: '5勝 4平 8敗', points: '19 分' },
+                        { id: 'laliga_15', rank: 15, name: '萊加內斯 (Leganés)', record: '4勝 6平 7敗', points: '18 分' },
+                        { id: 'laliga_16', rank: 16, name: '赫塔費 (Getafe)', record: '3勝 7平 7敗', points: '16 分' },
+                        { id: 'laliga_17', rank: 17, name: '阿拉維斯 (Alavés)', record: '4勝 4平 9敗', points: '16 分' },
+                        { id: 'laliga_18', rank: 18, name: '西班牙人 (Espanyol)', record: '4勝 2平 10敗', points: '14 分' },
+                        { id: 'laliga_19', rank: 19, name: '瓦倫西亞 (Valencia)', record: '2勝 5平 9敗', points: '11 分' },
+                        { id: 'laliga_20', rank: 20, name: '巴利亞多利德 (Valladolid)', record: '3勝 3平 11敗', points: '12 分' }
+                    ],
+                    '法甲': [
+                        { id: 'ligue1_1', rank: 1, name: '巴黎聖日耳曼 (PSG)', record: '11勝 4平 0敗', points: '37 分' },
+                        { id: 'ligue1_2', rank: 2, name: '馬賽 (Marseille)', record: '9勝 3平 3敗', points: '30 分' },
+                        { id: 'ligue1_3', rank: 3, name: '摩納哥 (Monaco)', record: '9勝 3平 3敗', points: '30 分' },
+                        { id: 'ligue1_4', rank: 4, name: '里爾 (Lille)', record: '7勝 6平 2敗', points: '27 分' },
+                        { id: 'ligue1_5', rank: 5, name: '里昂 (Lyon)', record: '7勝 4平 4敗', points: '25 分' },
+                        { id: 'ligue1_6', rank: 6, name: '尼斯 (Nice)', record: '6勝 6平 3敗', points: '24 分' },
+                        { id: 'ligue1_7', rank: 7, name: '朗斯 (Lens)', record: '6勝 6平 3敗', points: '24 分' },
+                        { id: 'ligue1_8', rank: 8, name: '歐塞爾 (Auxerre)', record: '6勝 3平 6敗', points: '21 分' },
+                        { id: 'ligue1_9', rank: 9, name: '圖盧茲 (Toulouse)', record: '6勝 3平 6敗', points: '21 分' },
+                        { id: 'ligue1_10', rank: 10, name: '蘭斯 (Reims)', record: '5勝 5平 5敗', points: '20 分' },
+                        { id: 'ligue1_11', rank: 11, name: '布雷斯特 (Brest)', record: '6勝 1平 8敗', points: '19 分' },
+                        { id: 'ligue1_12', rank: 12, name: '雷恩 (Rennes)', record: '5勝 2平 8敗', points: '17 分' },
+                        { id: 'ligue1_13', rank: 13, name: '史特拉斯堡 (Strasbourg)', record: '4勝 5平 6敗', points: '17 分' },
+                        { id: 'ligue1_14', rank: 14, name: '南特 (Nantes)', record: '3勝 5平 7敗', points: '14 分' },
+                        { id: 'ligue1_15', rank: 15, name: '昂熱 (Angers)', record: '3勝 4平 8敗', points: '13 分' },
+                        { id: 'ligue1_16', rank: 16, name: '聖艾蒂安 (Saint-Étienne)', record: '4勝 1平 10敗', points: '13 分' },
+                        { id: 'ligue1_17', rank: 17, name: '勒阿弗爾 (Le Havre)', record: '4勝 0平 11敗', points: '12 分' },
+                        { id: 'ligue1_18', rank: 18, name: '蒙彼利埃 (Montpellier)', record: '2勝 3平 10敗', points: '9 分' }
+                    ],
+                    '義甲': [
+                        { id: 'seriea_1', rank: 1, name: '亞特蘭大 (Atalanta)', record: '12勝 1平 3敗', points: '37 分' },
+                        { id: 'seriea_2', rank: 2, name: '拿坡里 (Napoli)', record: '11勝 2平 3敗', points: '35 分' },
+                        { id: 'seriea_3', rank: 3, name: '國際米蘭 (Inter)', record: '10勝 4平 1敗', points: '34 分' },
+                        { id: 'seriea_4', rank: 4, name: '佛羅倫斯 (Fiorentina)', record: '9勝 4平 2敗', points: '31 分' },
+                        { id: 'seriea_5', rank: 5, name: '拉齊奧 (Lazio)', record: '10勝 1平 5敗', points: '31 分' },
+                        { id: 'seriea_6', rank: 6, name: '尤文圖斯 (Juventus)', record: '6勝 10平 0敗', points: '28 分' },
+                        { id: 'seriea_7', rank: 7, name: '波隆那 (Bologna)', record: '6勝 7平 2敗', points: '25 分' },
+                        { id: 'seriea_8', rank: 8, name: 'AC米蘭 (AC Milan)', record: '6勝 5平 4敗', points: '23 分' },
+                        { id: 'seriea_9', rank: 9, name: '烏迪內斯 (Udinese)', record: '6勝 2平 8敗', points: '20 分' },
+                        { id: 'seriea_10', rank: 10, name: '恩波利 (Empoli)', record: '4勝 7平 5敗', points: '19 分' },
+                        { id: 'seriea_11', rank: 11, name: '杜里諾 (Torino)', record: '5勝 4平 7敗', points: '19 分' },
+                        { id: 'seriea_12', rank: 12, name: '羅馬 (Roma)', record: '4勝 4平 8敗', points: '16 分' },
+                        { id: 'seriea_13', rank: 13, name: '萊切 (Lecce)', record: '4勝 4平 8敗', points: '16 分' },
+                        { id: 'seriea_14', rank: 14, name: '熱那亞 (Genoa)', record: '3勝 7平 6敗', points: '16 分' },
+                        { id: 'seriea_15', rank: 15, name: '帕爾馬 (Parma)', record: '3勝 6平 7敗', points: '15 分' },
+                        { id: 'seriea_16', rank: 16, name: '科莫 (Como)', record: '3勝 6平 7敗', points: '15 分' },
+                        { id: 'seriea_17', rank: 17, name: '維羅納 (Hellas Verona)', record: '5勝 0平 11敗', points: '15 分' },
+                        { id: 'seriea_18', rank: 18, name: '卡利亞里 (Cagliari)', record: '3勝 5平 8敗', points: '14 分' },
+                        { id: 'seriea_19', rank: 19, name: '蒙扎 (Monza)', record: '1勝 7平 8敗', points: '10 分' },
+                        { id: 'seriea_20', rank: 20, name: '威尼斯 (Venezia)', record: '2勝 4平 10敗', points: '10 分' }
+                    ],
+                    '重大足球賽事': [
+                        { id: 'mf_1', rank: 1, name: '歐洲冠軍聯賽 (UEFA Champions League)', record: '歐洲頂級俱樂部賽事', points: '進行中' },
+                        { id: 'mf_2', rank: 2, name: 'FIFA 世界盃 (World Cup)', record: '全球最高殿堂國家隊賽事', points: '2026 焦點' },
+                        { id: 'mf_3', rank: 3, name: '歐洲國家盃 (UEFA Euro)', record: '歐洲國家隊頂級對決', points: '重點賽事' },
+                        { id: 'mf_4', rank: 4, name: '美洲盃 (Copa América)', record: '南美與北美強權交鋒', points: '重點賽事' }
                     ],
                     'WTT': [
                         { id: 'wtt_1', rank: 1, name: '松島輝空 (JPN)', record: '2026-12 ITTF 男單世界排名', points: '7,680 分' },
@@ -747,7 +887,8 @@
                 },
                 videoManager: { channelName: '', channelUrl: '', videos: [] },
                 knoter: [],
-                news: getCuratedNews(),
+                news: getCuratedNews(getTodayISO()),
+                newsLastUpdated: getTodayISO(),
                 toolbox: { pomodoroLogs: {}, notes: [], links: [] },
                 sports: { logs: [], ...getInitialSportsData() }
             };
@@ -796,6 +937,7 @@
                         toolbox: { ...empty.toolbox, ...(parsed.toolbox || {}) },
                         sports: { ...empty.sports, ...(parsed.sports || {}) }
                     };
+                    ensureDailyCuratedNews();
                 }
             } catch (e) {
                 console.error('讀取本機資料失敗：', e);
@@ -910,12 +1052,6 @@
             }
             const days = ['日', '一', '二', '三', '四', '五', '六'];
             return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日・星期${days[d.getDay()]}`;
-        }
-
-        function getTodayISO() {
-            const d = new Date();
-            const offset = d.getTimezoneOffset() * 60000;
-            return new Date(d.getTime() - offset).toISOString().split('T')[0];
         }
 
         function getRecentDates(daysCount = 7) {
@@ -3194,10 +3330,12 @@
         }
 
         function resetCuratedNews() {
+            const today = getTodayISO();
             const customItems = (appData.news || []).filter(n => !n.isCurated);
-            appData.news = [...customItems, ...getCuratedNews()];
+            appData.news = [...customItems, ...getCuratedNews(today)];
+            appData.newsLastUpdated = today;
             saveData();
-            showToast('已重新載入 10 則國際與趣味精選新聞');
+            showToast(`已更新今日（${today}）的 10 則精選新聞`);
             renderCurrentTab();
         }
 
